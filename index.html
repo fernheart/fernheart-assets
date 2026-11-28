@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FernHeart Assets</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1a1a'/%3E%3Cpath d='M16 26C7 19 6 12 10 9.5c3-1.8 5 .3 6 2.5 1-2.200 3-4.300 6-2.500 4 2.500 3 9.500-6 16.500z' fill='%233ef2b0'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('fh.theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1c20">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 27C6.500 19.500 5.500 12 9.800 9.300c3.200-2 5.200.4 6.200 2.700 1-2.300 3-4.700 6.200-2.700 4.300 2.700 3.300 10.200-6.200 17.700z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 24V13M16 18l-3.500-3M16 21l-4-3.500M16 18l3.500-3M16 21l4-3.500" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" fill="none"/></svg>
+    <h1>FernHeart Assets</h1>
+  </div>
+  <div class="top-actions">
+    <div id="status" class="status" role="status"><i></i><span>載入股價中…</span></div>
+    <button id="btnInstall" class="btn" hidden>安裝 App</button>
+    <button id="btnRefresh" class="btn" title="重新載入 data/stocks.js">重新載入股價</button>
+    <button id="btnTheme" class="btn icon" aria-label="切換淺色／深色">
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.500A8 8 0 019.500 4a8 8 0 1010.500 10.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="panel summary">
+    <div class="stat"><span class="lbl">目前淨值</span><strong id="netNow">NT$0</strong></div>
+    <div class="stat">
+      <label class="lbl" for="deposit">投入／提領金額（TWD）</label>
+      <input id="deposit" type="number" step="any" value="0" inputmode="decimal">
+      <small>輸入負數代表提領，系統會算出各標的應賣出的股數</small>
+    </div>
+    <div class="stat">
+      <label class="lbl" for="lot">交易單位</label>
+      <select id="lot"><option value="1">1 股（零股）</option><option value="1000">1,000 股（整張）</option></select>
+    </div>
+    <div class="stat"><span class="lbl">再平衡後淨值</span><strong id="netNew">NT$0</strong></div>
+  </section>
+
+  <section class="panel">
+    <div id="empty" class="empty" hidden>
+      <p>還沒有資產配置。輸入股票代號、持有股數與目標比例，就能算出再平衡的買賣金額。</p>
+      <div><button class="btn primary" data-act="edit">建立配置</button> <button class="btn" data-act="sample">載入範例</button></div>
+    </div>
+    <div id="tableWrap" class="table-wrap">
+      <table class="alloc" id="alloc"></table>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel"><h2>目前占比</h2><div id="donutNow" class="donut-box"></div></div>
+    <div class="panel"><h2>再平衡後的實際占比</h2><div id="donutNew" class="donut-box"></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="trend-head">
+      <h2>資產價值走勢</h2>
+      <div class="ranges" id="ranges" role="group" aria-label="時間範圍">
+        <button class="btn" data-r="1M">1M</button><button class="btn" data-r="3M">3M</button><button class="btn" data-r="6M">6M</button><button class="btn" data-r="YTD">YTD</button><button class="btn" data-r="1Y">1Y</button><button class="btn" data-r="ALL">ALL</button>
+      </div>
+      <div class="delta" id="trendDelta"></div>
+    </div>
+    <div id="trendLegend" class="hint"></div>
+    <div id="trend" class="trend"></div>
+    <p class="hint">每次載入股價或儲存配置時，自動記錄當日淨值與累計投入（只存在這個瀏覽器）。 <button class="mini" id="btnClearHist">清除紀錄</button><br><span id="backupStatus"></span></p>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" data-act="edit">編輯配置</button>
+    <button class="btn" id="btnExport">匯出備份</button>
+    <button class="btn" id="btnImport">匯入備份</button>
+    <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    <button class="btn danger" data-act="clear">刪除配置</button>
+  </div>
+</main>
+<footer class="foot">收盤價取自證交所與櫃買中心公開資料，可能有延遲或錯誤；本工具僅供試算參考，不構成投資建議。你的配置只存在自己的瀏覽器，不會上傳到任何伺服器。</footer>
+
+<dialog id="dlg">
+  <div class="dlg-head"><h2>編輯資產配置</h2><b id="sumRatio">總佔比：0%</b></div>
+  <div class="dlg-body">
+    <label class="lbl" for="addInput">新增標的</label>
+    <div class="add-row">
+      <div class="combo">
+        <input id="addInput" type="text" placeholder="輸入股票代碼或名稱，例如 0050" autocomplete="off">
+        <ul id="suggest" hidden></ul>
+      </div>
+      <button class="btn" id="btnAdd">新增標的</button>
+      <button class="btn cash" id="btnCash">新增現金標的</button>
+    </div>
+    <p id="addHint" class="hint"></p>
+    <p id="dbWarn" class="hint warn" hidden>尚未載入股價資料，無法帶出名稱與收盤價。請關閉視窗，按右上角「更新股價」，並查看狀態列的錯誤訊息。</p>
+    <div class="table-wrap"><table class="edit" id="editTable"></table></div>
+    <div class="flow">
+      <label class="lbl" for="flowInput">本次異動視為投入（＋）／提領（－）金額（TWD）</label>
+      <input id="flowInput" type="number" step="any" value="0">
+      <small class="hint">依股數變動 × 目前價格自動計算，用來區分「自己加減碼」與「行情損益」。純再平衡（賣 A 買 B）通常接近 0，可手動改成 0。</small>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span id="saveHint" class="hint"></span>
+    <button class="btn" id="btnCancel">取消</button>
+    <button class="btn primary" id="btnSave" disabled>儲存配置</button>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

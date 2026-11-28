@@ -1,0 +1,42 @@
+{
+ "app": "FernHeartAssets",
+ "version": 4,
+ "exported_at": "2026-11-27T02:53:48.638Z",
+ "holdings": [
+  {
+   "id": "4a59bd39-6e5e-47ab-8581-3cf6e20c593d",
+   "type": "stock",
+   "code": "00662",
+   "name": "富邦NASDAQ",
+   "shares": 1000,
+   "ratio": 40,
+   "manualPrice": 0
+  },
+  {
+   "id": "1a67ad70-bd5a-4a50-92a9-15c1844d0003",
+   "type": "stock",
+   "code": "00685L",
+   "name": "群益臺灣加權正2",
+   "shares": 1000,
+   "ratio": 30,
+   "manualPrice": 0
+  },
+  {
+   "id": "ba7f3b5e-711a-4436-ba3b-bc193d2a3cc0",
+   "type": "stock",
+   "code": "00865B",
+   "name": "國泰US短期公債",
+   "shares": 1000,
+   "ratio": 30,
+   "manualPrice": 0
+  }
+ ],
+ "capital": 81520,
+ "history": [
+  {
+   "d": "2026-11-26",
+   "v": 81520,
+   "c": 81520
+  }
+ ]
+}
