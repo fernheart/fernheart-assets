@@ -211,7 +211,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]')?.dataset.act;
   if (a === 'edit') openEdit();
   if (a === 'sample') {
-    holdings = [['0050',1000,50],['00662',1000,30],['00713',1000,20]].map(([code, shares, ratio]) => ({id: uid(), type: 'stock', code, name: '', shares, ratio, manualPrice: 0}));
+    holdings = [['00662',1000,60],['00685L',1000,10],['00865B',1000,30]].map(([code, shares, ratio]) => ({id: uid(), type: 'stock', code, name: '', shares, ratio, manualPrice: 0}));
     store.set('fh.holdings', holdings); render();
   }
   if (a === 'clear' && holdings.length && confirm('確定要刪除整份資產配置嗎？')) { holdings = []; store.set('fh.holdings', holdings); store.set('fh.capital', 0); render(); }
